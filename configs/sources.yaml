@@ -1,0 +1,15 @@
+era5_land:
+  provider: Copernicus Climate Data Store
+  url: https://cds.climate.copernicus.eu/
+  license: Copernicus Licence
+  status: connector-planned
+firms:
+  provider: NASA FIRMS
+  url: https://firms.modaps.eosdis.nasa.gov/
+  license: NASA Earthdata terms
+  status: connector-planned
+sample:
+  provider: TerraBench deterministic generator
+  observational_use: false
+  status: bundled-offline-fixture
+

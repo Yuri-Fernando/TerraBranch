@@ -1,0 +1,13 @@
+name: t2m
+units: K
+crs: EPSG:4326
+dims: [time, latitude, longitude]
+temporal_frequency: daily
+valid_range: [180, 340]
+nodata_policy: NaN
+aggregation_semantics: daily mean
+source: ERA5-Land-shaped sample
+version: sample-v1
+kind: continuous
+allowed_resampling: [nearest, bilinear, average]
+

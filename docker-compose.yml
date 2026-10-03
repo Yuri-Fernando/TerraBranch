@@ -1,0 +1,9 @@
+services:
+  terrabench:
+    build: .
+    image: terrabench-earthlab:local
+    working_dir: /workspace
+    volumes:
+      - ./outputs:/workspace/outputs
+    command: ["demo", "--output", "outputs/docker-demo"]
+

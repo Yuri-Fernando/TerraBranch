@@ -1,0 +1,13 @@
+id: task_004
+title: Climate anomaly calculation
+domain: climate
+difficulty: medium
+datasets: [series.json]
+expected_files: [result.json]
+runtime_limit_seconds: 15
+memory_limit_mb: 256
+scientific_tolerances: {rtol: 1.0e-6, atol: 1.0e-8}
+scoring_dimensions: {units: 10, metadata: 10, algorithm: 20, numerical_accuracy: 40, output_contract: 10, reproducibility: 10}
+deterministic_seed: 42
+allowed_tools: [python, numpy]
+

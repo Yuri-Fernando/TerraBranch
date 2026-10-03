@@ -1,0 +1,12 @@
+cff-version: 1.2.0
+title: TerraBench EarthLab
+message: If you use this software, please cite it using this metadata.
+type: software
+version: 0.1.0
+date-released: 2026-10-02
+license: MIT
+authors:
+  - family-names: Dubbern
+    given-names: Yuri Fernando
+repository-code: https://github.com/Yuri-Fernando/TerraBranch
+

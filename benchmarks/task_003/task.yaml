@@ -1,0 +1,13 @@
+id: task_003
+title: Missing and duplicate timestamp detection
+domain: temporal-qc
+difficulty: easy
+datasets: [timestamps.json]
+expected_files: [result.json]
+runtime_limit_seconds: 15
+memory_limit_mb: 256
+scientific_tolerances: {rtol: 0, atol: 0}
+scoring_dimensions: {metadata: 10, algorithm: 30, numerical_accuracy: 20, output_contract: 20, reproducibility: 20}
+deterministic_seed: 42
+allowed_tools: [python]
+

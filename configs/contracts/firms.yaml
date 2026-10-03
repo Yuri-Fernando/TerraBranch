@@ -1,0 +1,13 @@
+name: firms
+units: null
+crs: EPSG:4326
+dims: [observation]
+temporal_frequency: event
+valid_range: null
+nodata_policy: reject missing coordinates and timestamp
+aggregation_semantics: point detections; no deduplication implied
+source: FIRMS-shaped sample
+version: sample-v1
+kind: vector
+allowed_resampling: [nearest]
+

@@ -1,0 +1,962 @@
+TERRABENCH EARTHLAB
+Scientific Computing / Research Engineering for Earth Sciences
+MASTER SPEC — versão compacta consolidada
+Data: 02/10/2026
+
+================================================================================
+1. DECISÃO DE PROJETO
+================================================================================
+
+Sim: criar um REPOSITÓRIO NOVO e independente.
+
+Nome recomendado:
+  terrabench-earthlab
+
+Alternativas:
+  earthbench-rse
+  terrabench-science
+  geo-climate-benchmark
+
+Objetivo:
+Construir uma plataforma terminal-first de Research Software Engineering para
+Earth Sciences que una dados climáticos, geoespaciais e de sensoriamento remoto,
+execute análises científicas reproduzíveis e gere benchmarks autoavaliáveis para
+agentes de IA.
+
+Fluxo principal:
+dados reais
+  -> aquisição
+  -> validação/QC
+  -> harmonização espacial/temporal
+  -> análise científica
+  -> produtos geoespaciais
+  -> testes científicos
+  -> benchmark
+  -> grader automático
+
+O projeto deve parecer uma pequena infraestrutura científica real, e não apenas
+um notebook ou dashboard.
+
+================================================================================
+2. CASO CIENTÍFICO PRINCIPAL
+================================================================================
+
+Pergunta central:
+"Como extremos de calor, déficit de precipitação, umidade da vegetação,
+cobertura do solo e supressão vegetal se relacionam espacial e temporalmente
+com focos de incêndio no Brasil?"
+
+Exemplos:
+- detectar períodos anormalmente quentes e secos;
+- medir anomalias de temperatura, chuva e umidade do solo;
+- calcular NDVI, NDMI, NBR, NDWI e EVI;
+- cruzar detecções de incêndio com clima, vegetação e uso do solo;
+- comparar áreas queimadas/incêndios com PRODES/DETER;
+- produzir eventos científicos reprodutíveis e auditáveis.
+
+O foco NÃO deve ser "prever incêndios com ML" no MVP.
+Primeiro: ciência computacional, qualidade, reprodutibilidade e benchmark.
+ML entra depois como módulo opcional.
+
+================================================================================
+3. FONTES DE DADOS
+================================================================================
+
+ERA5-Land
+- temperatura 2 m
+- precipitação
+- vento
+- umidade do solo
+- evaporação
+- pressão/radiação quando necessário
+Formato: NetCDF/GRIB
+
+Sentinel-2 L2A
+- bandas espectrais
+- Scene Classification Layer
+- cloud masking
+- NDVI / NDMI / NBR / NDWI / EVI
+Acesso preferencial: STAC
+
+NASA FIRMS
+- VIIRS / MODIS
+- latitude/longitude
+- timestamp
+- confidence
+- FRP
+- day/night
+
+MapBiomas
+- cobertura e uso do solo
+- dados categóricos; resampling deve preservar classes
+
+INPE TerraBrasilis
+- PRODES
+- DETER
+
+IBGE
+- estados
+- municípios
+- regiões
+- limites administrativos
+
+DEM opcional
+- SRTM ou Copernicus DEM
+- altitude, declividade e relevo
+
+================================================================================
+4. ARQUITETURA
+================================================================================
+
+                         TerraBench CLI
+                              |
+           +------------------+------------------+
+           |                  |                  |
+      Data Catalog       Scientific Engine   Benchmark Engine
+           |                  |                  |
+      Ingestion          QC / Processing     Task Generator
+           |                  |                  |
+   ERA5/Sentinel/FIRMS   Climate/RS/Fire    task.yaml
+   MapBiomas/INPE        Spatial/Temporal    prompt.md
+           |                  |              reference solution
+           +---------+--------+              tests/grader
+                     |
+             Harmonization Engine
+          CRS / grid / time / units
+                     |
+             Analysis-Ready Data
+          xarray / GeoParquet / COG
+                     |
+                Event Engine
+                     |
+             Scientific Outputs
+                     |
+               Automated Grader
+
+Princípio:
+Cada transformação deve ser determinística, configurável, testável e registrar
+proveniência.
+
+================================================================================
+5. STACK RECOMENDADA
+================================================================================
+
+Core:
+- Python 3.12+
+- NumPy
+- SciPy
+- pandas
+- xarray
+- Dask
+
+Geospatial:
+- GeoPandas
+- Shapely
+- PyProj
+- Rasterio
+- rioxarray
+- GDAL
+- Cartopy
+- exactextract (opcional para zonal statistics)
+
+Earth/Climate:
+- xclim
+- cf-xarray
+- pint / pint-xarray
+- cftime
+
+STAC / Earth Observation:
+- pystac
+- pystac-client
+- odc-stac
+- stackstac (alternativa/comparação)
+
+Cloud/ARCO:
+- Zarr
+- fsspec
+- Kerchunk
+- Pangeo Forge (módulo avançado)
+
+Query / local analytical engine:
+- DuckDB + spatial
+- PyArrow
+- GeoParquet
+
+Engineering:
+- Pydantic
+- Typer
+- Rich
+- structlog
+- pytest
+- Hypothesis
+- Ruff
+- mypy
+- Docker
+- GitHub Actions
+
+IMPORTANTE:
+xclim está em transição para v1 com mudanças de API. No MVP:
+- pin de versão estável (<1.0), OU
+- criar terrabench/adapters/xclim.py para isolar mudanças futuras.
+
+================================================================================
+6. FEATURES MODERNAS QUE MELHORAM O PROJETO
+================================================================================
+
+A) ODC-STAC
+Carrega STAC diretamente em xarray.Dataset, unificando busca e processamento
+de observação da Terra.
+
+B) Kerchunk
+Cria referências virtuais para NetCDF/HDF5/GRIB e permite acessar dados como
+arrays/Zarr sem converter fisicamente datasets inteiros.
+
+C) Pangeo Forge
+Camada opcional para pipelines ETL científicos e produção de dados ARCO
+(analysis-ready, cloud-optimized).
+
+D) DuckDB Spatial
+Consultas geoespaciais SQL sobre GeoParquet/Parquet sem carregar tudo na RAM.
+Útil para milhões de focos FIRMS, joins e agregações.
+Deve haver teste explícito de ordenação de eixos/CRS.
+
+E) CF Conventions
+NetCDF produzido pelo projeto deve ser validado contra CF-1.12 quando aplicável.
+
+F) Data Contracts
+Cada dataset/variável recebe contrato:
+- nome
+- units
+- CRS
+- dims
+- temporal frequency
+- valid range
+- nodata policy
+- aggregation semantics
+- source
+- version
+
+G) Scientific provenance
+Cada execução salva:
+- fonte
+- URL/catalog ID
+- data retrieval timestamp
+- spatial query
+- temporal query
+- checksum
+- software versions
+- git commit
+- parameters
+- transformations
+- random seed quando existir
+
+================================================================================
+7. SISTEMA DE FILTROS
+================================================================================
+
+Spatial:
+--bbox
+--polygon
+--geojson
+--municipality
+--state
+--biome
+--buffer-km
+--lat-min/--lat-max
+--lon-min/--lon-max
+
+Temporal:
+--start
+--end
+--year
+--month
+--season
+--hour
+--day-night
+--rolling-window
+
+Sentinel:
+--cloud-max
+--cloud-min
+--collection
+--platform
+--processing-level
+--orbit
+--tile
+--quality-mask
+--scl-mask
+
+FIRMS:
+--sensor
+--confidence
+--frp-min
+--day-night
+--satellite
+
+Climate:
+--variable
+--aggregation hourly|daily|monthly
+--stat mean|max|min|percentile
+--baseline
+--anomaly absolute|relative|standardized
+
+Raster:
+--crs
+--target-crs
+--resolution
+--resampling nearest|bilinear|cubic|average
+
+Regra científica:
+- raster categórico -> nearest;
+- variável contínua -> bilinear/average conforme finalidade;
+- nunca aplicar interpolação contínua silenciosamente em classes MapBiomas.
+
+================================================================================
+8. QUALITY CONTROL (QC)
+================================================================================
+
+Comando:
+  terrabench qc <dataset>
+
+Validar:
+- formato
+- CRS
+- eixo/axis order
+- bounding box
+- dimensões
+- tamanho de pixel
+- resolução
+- alinhamento de grid
+- latitude crescente/decrescente
+- longitude -180..180 vs 0..360
+- timestamps
+- timezone
+- calendário
+- frequência temporal
+- timestamps ausentes
+- timestamps duplicados
+- units
+- scale_factor/add_offset
+- nodata
+- NaN
+- Inf
+- range físico plausível
+- CF metadata
+- variável acumulada vs taxa
+- data types
+- categorical vs continuous
+- chunking
+
+Exemplos de bugs detectáveis:
+- Kelvin interpretado como Celsius;
+- kg m-2 s-1 tratado diretamente como mm/dia;
+- precipitation accumulation confundida com rate;
+- EPSG errado;
+- CRS ausente;
+- lat invertida;
+- pixel size incompatível;
+- -9999 não convertido para nodata;
+- raster categórico reamostrado com bilinear.
+
+================================================================================
+9. CLIMATE ENGINE
+================================================================================
+
+Implementar:
+- climatologia
+- anomalia absoluta
+- anomalia relativa
+- standardized anomaly
+- rolling statistics
+- percentis
+- extremos
+
+Indicadores:
+- Tmax
+- Tmin
+- Tmean
+- TX90p
+- TN10p
+- consecutive dry days
+- wet days
+- heavy precipitation
+- precipitation anomaly
+- soil moisture anomaly
+- heatwave duration
+- heatwave frequency
+
+Toda transformação deve manter/registrar units e metadata.
+
+================================================================================
+10. REMOTE SENSING ENGINE
+================================================================================
+
+Pipeline:
+STAC search
+ -> quality/cloud filtering
+ -> asset selection
+ -> lazy loading
+ -> SCL cloud/shadow/cirrus mask
+ -> AOI clip
+ -> reprojection/grid alignment
+ -> spectral indices
+ -> quality validation
+ -> COG/Zarr output
+
+Índices:
+NDVI = (B08 - B04)/(B08 + B04)
+NDMI = (B08 - B11)/(B08 + B11)
+NBR  = (B08 - B12)/(B08 + B12)
+NDWI
+EVI
+
+Tratar divisão por zero e mascaramento de pixels inválidos.
+
+================================================================================
+11. EVENT ENGINE
+================================================================================
+
+Criar entidade EnvironmentalEvent.
+
+Exemplo:
+{
+  "event_id": "BR-SP-202608-001",
+  "type": "heat_drought_fire",
+  "start": "2026-08-14",
+  "end": "2026-08-21",
+  "bbox": [-48.1,-23.1,-47.2,-22.2],
+  "temperature_anomaly_c": 3.71,
+  "precipitation_anomaly_z": -1.8,
+  "soil_moisture_anomaly_z": -1.9,
+  "fire_count": 153,
+  "mean_frp": 31.4,
+  "dominant_land_cover": "pasture"
+}
+
+Para cada foco:
+- fire_id
+- lat/lon
+- timestamp
+- sensor
+- confidence
+- FRP
+- temperature anomaly
+- precipitation anomaly
+- soil moisture anomaly
+- NDVI
+- NDMI
+- NBR
+- land cover
+- municipality
+- biome
+- distance/intersection with DETER/PRODES
+
+================================================================================
+12. EXPERIMENTAL FIRE SUSCEPTIBILITY INDEX
+================================================================================
+
+Criar APENAS como indicador experimental, nunca como produto validado.
+
+R = w1*T_anomaly
+  + w2*P_anomaly
+  + w3*SM_anomaly
+  + w4*NDMI_anomaly
+  + w5*historical_fire_density
+
+Adicionar:
+- normalização;
+- estudo de sensibilidade dos pesos;
+- uncertainty report;
+- ablation;
+- validação temporal;
+- documentação das limitações.
+
+Nome:
+Environmental Fire Susceptibility Index (experimental).
+
+================================================================================
+13. TERMINAL BENCHMARK ENGINE
+================================================================================
+
+Objetivo:
+Criar tarefas científicas realistas, autocontidas e objetivamente avaliáveis
+para agentes de IA.
+
+Estrutura:
+benchmarks/
+  task_001/
+    task.yaml
+    prompt.md
+    data/
+    solution/
+      solve.py
+    tests/
+      test_solution.py
+    grader.py
+
+task.yaml deve incluir:
+- domain
+- difficulty
+- datasets
+- expected files
+- runtime limit
+- memory limit
+- scientific tolerances
+- scoring dimensions
+- deterministic seed
+- allowed tools
+
+================================================================================
+14. BENCHMARK TASKS
+================================================================================
+
+001 NetCDF unit repair
+002 CRS reprojection
+003 Sentinel cloud masking
+004 NDVI time series
+005 ERA5 climate anomaly
+006 FIRMS spatial join
+007 MapBiomas zonal statistics
+008 PRODES/DETER intersection
+009 missing timestamp detection
+010 spatial interpolation
+011 raster alignment
+012 CRS/axis-order bug
+013 NetCDF metadata repair
+014 climate extreme index
+015 Dask/chunk optimization
+016 numerical stability
+017 event detection
+018 GeoTIFF -> COG
+019 STAC query
+020 end-to-end climate-fire workflow
+
+Adicionar posteriormente:
+021 GRIB via Kerchunk
+022 multi-file virtual aggregation
+023 CF convention repair
+024 corrupt nodata mask
+025 unit-aware hydrometeorological calculation
+
+================================================================================
+15. SCIENTIFIC GRADER
+================================================================================
+
+Nunca depender somente de igualdade exata.
+
+Usar:
+np.testing.assert_allclose(predicted, expected, rtol=..., atol=...)
+
+Avaliar:
+- valor científico
+- tolerância numérica
+- units
+- CRS
+- dims
+- coords
+- metadata
+- nodata
+- file format
+- dtype
+- temporal extent
+- spatial extent
+- determinismo
+- runtime
+- RAM
+
+Score possível:
+CRS....................10
+units..................10
+metadata...............10
+algorithm..............20
+numerical accuracy.....30
+output contract........10
+reproducibility........10
+
+Também gerar:
+grader_report.json
+
+================================================================================
+16. CLI
+================================================================================
+
+Exemplos:
+
+terrabench search sentinel \
+  --bbox -48 -23 -47 -22 \
+  --start 2026-08-01 \
+  --end 2026-08-31 \
+  --cloud-max 10
+
+terrabench ingest era5 \
+  --variables temperature_2m,total_precipitation,soil_moisture \
+  --start 2026-08-01 \
+  --end 2026-08-31 \
+  --state SP
+
+terrabench qc data/raw/era5.nc
+
+terrabench analyze fire-climate \
+  --state SP \
+  --start 2026-08-01 \
+  --end 2026-08-31
+
+terrabench task inspect task_012
+
+terrabench task solve task_012
+
+terrabench task evaluate task_012 \
+  --submission ./agent_output
+
+terrabench benchmark run --suite core
+
+================================================================================
+17. OUTPUTS
+================================================================================
+
+Scientific:
+- analysis.nc
+- climate_anomaly.nc
+- ndvi.tif
+- ndmi.tif
+- nbr.tif
+- fire_susceptibility.tif
+- events.geojson
+- fires.parquet
+
+Cloud optimized:
+- COG
+- GeoParquet
+- Zarr
+
+Audit:
+- summary.json
+- provenance.json
+- qc_report.json
+- grader_report.json
+
+Human-readable:
+- report.html
+- maps PNG
+- optional lightweight dashboard
+
+Dashboard é secundário.
+CLI + package + Docker + tests + scientific outputs são protagonistas.
+
+================================================================================
+18. REPOSITORY TREE
+================================================================================
+
+terrabench-earthlab/
+├── README.md
+├── LICENSE
+├── CITATION.cff
+├── pyproject.toml
+├── uv.lock
+├── Dockerfile
+├── docker-compose.yml
+├── Makefile
+├── configs/
+│   ├── default.yaml
+│   ├── sources.yaml
+│   ├── variables.yaml
+│   └── contracts/
+├── src/terrabench/
+│   ├── cli/
+│   ├── catalog/
+│   ├── ingestion/
+│   │   ├── era5.py
+│   │   ├── sentinel.py
+│   │   ├── firms.py
+│   │   ├── mapbiomas.py
+│   │   └── terrabrasilis.py
+│   ├── adapters/
+│   │   ├── xclim.py
+│   │   ├── stac.py
+│   │   └── kerchunk.py
+│   ├── geospatial/
+│   ├── climate/
+│   ├── remote_sensing/
+│   ├── fire/
+│   ├── events/
+│   ├── quality/
+│   ├── provenance/
+│   ├── contracts/
+│   ├── benchmark/
+│   └── utils/
+├── benchmarks/
+├── data/
+│   ├── raw/
+│   ├── interim/
+│   ├── processed/
+│   └── samples/
+├── notebooks/
+│   └── scientific_validation/
+├── tests/
+│   ├── unit/
+│   ├── integration/
+│   ├── scientific/
+│   └── benchmark/
+├── outputs/
+└── .github/workflows/
+
+================================================================================
+19. REPRODUCIBILITY
+================================================================================
+
+Ambiente:
+- uv/pyproject lock
+- Docker image
+- fixed/random seeds
+- versioned configs
+- checksums
+
+CI:
+- Ruff
+- mypy
+- pytest
+- unit tests
+- integration tests
+- scientific tolerance tests
+- Docker build
+- sample pipeline
+- benchmark smoke test
+
+Comando ideal:
+docker compose run --rm terrabench benchmark run --suite smoke
+
+================================================================================
+20. PERFORMANCE
+================================================================================
+
+Pequeno:
+NumPy/xarray.
+
+Grande:
+xarray + Dask.
+
+EO/STAC:
+odc-stac + lazy arrays.
+
+Raster:
+windowed IO + COG.
+
+Vetorial/tabular:
+GeoParquet + DuckDB Spatial.
+
+Arquivos científicos legados:
+Kerchunk -> virtual Zarr-like access.
+
+Métricas:
+- runtime
+- peak RAM
+- bytes read
+- task count
+- chunk count
+- output size
+
+Criar benchmark interno para comparar chunk strategies.
+
+================================================================================
+21. FASES DE IMPLEMENTAÇÃO
+================================================================================
+
+PHASE 0 — Foundation
+- repo
+- pyproject
+- Docker
+- config
+- logger
+- CLI
+- CI
+- sample datasets
+
+PHASE 1 — Earth Data Core
+- ERA5-Land
+- FIRMS
+- MapBiomas
+- IBGE
+- QC
+- CRS
+- units
+- time
+- provenance
+- NetCDF/GeoParquet/COG
+
+PHASE 2 — Scientific Analysis
+- climatology
+- anomalies
+- climate extremes
+- FIRMS joins
+- zonal statistics
+- event engine
+- 5 benchmark tasks
+
+PHASE 3 — Earth Observation
+- STAC
+- odc-stac
+- Sentinel-2
+- SCL mask
+- NDVI/NDMI/NBR
+- raster alignment
+
+PHASE 4 — INPE / Risk
+- PRODES
+- DETER
+- spatial relationships
+- experimental susceptibility index
+- uncertainty/sensitivity
+
+PHASE 5 — Benchmark Platform
+- 20+ tasks
+- sandbox execution
+- time/memory constraints
+- automatic grader
+- JSON reports
+- suite scoring
+
+PHASE 6 — Advanced Research Engineering
+- Kerchunk
+- Pangeo Forge
+- Zarr
+- cloud/object storage
+- DuckDB Spatial optimization
+- large-data benchmarks
+
+================================================================================
+22. CRITÉRIOS DE "PROJETO PRONTO"
+================================================================================
+
+O repo só deve ser considerado forte quando:
+
+[ ] clona e roda por Docker
+[ ] possui dados sample pequenos versionados
+[ ] pelo menos um pipeline end-to-end roda sem notebook
+[ ] outputs têm provenance
+[ ] QC detecta erros conhecidos
+[ ] NetCDF respeita contratos/CF quando aplicável
+[ ] CRS/units/time são testados
+[ ] 5+ benchmark tasks executam automaticamente
+[ ] grader usa tolerância numérica
+[ ] CI executa scientific tests
+[ ] README mostra arquitetura e exemplo reproduzível
+[ ] ao menos um resultado real do Brasil é produzido
+
+================================================================================
+23. MVP MAIS INTELIGENTE
+================================================================================
+
+Não começar tentando baixar o Brasil inteiro.
+
+AOI inicial:
+São Paulo ou região pequena configurável.
+
+MVP:
+- ERA5-Land
+- FIRMS
+- MapBiomas
+- IBGE
+- 30-90 dias
+- CLI
+- QC
+- climate anomaly
+- fire spatial join
+- zonal statistics
+- 5 benchmark tasks
+- Docker
+- tests
+- CI
+
+Depois adicionar Sentinel-2 e INPE.
+
+Isso reduz risco de virar um "repo infinito".
+
+================================================================================
+24. COMO POSICIONAR NO CURRÍCULO
+================================================================================
+
+TerraBench EarthLab — Scientific Computing & Earth Observation Benchmark
+
+Developed a reproducible terminal-based Earth Science computing environment
+integrating climate reanalysis, satellite imagery, active-fire detections and
+land-use data. Built scientific pipelines for NetCDF, GeoTIFF, GeoParquet and
+STAC processing, CRS/unit/time harmonization, climate anomalies, remote-sensing
+indices and environmental event analysis using Python, xarray, Dask, Rasterio,
+GeoPandas, GDAL and DuckDB Spatial. Implemented containerized benchmark tasks
+with numerical-tolerance graders, metadata/CF validation, provenance tracking
+and automated scientific tests for evaluating AI coding and terminal agents.
+
+Keywords:
+Python | Earth Sciences | Geospatial | xarray | Dask | NumPy | SciPy |
+GeoPandas | Rasterio | GDAL | STAC | ODC-STAC | NetCDF | GeoTIFF | COG |
+GeoParquet | Zarr | DuckDB Spatial | Docker | Linux | pytest | Remote Sensing |
+Climate Science | Research Software Engineering | AI Evaluation
+
+================================================================================
+25. DIFERENCIAL DA VAGA
+================================================================================
+
+Este repo demonstra exatamente:
+- criação de tarefas científicas terminal-based;
+- manipulação de datasets ambientais/geoespaciais;
+- reproducibilidade;
+- debugging científico;
+- CRS;
+- units;
+- timestamps;
+- missing data;
+- numerical accuracy;
+- NetCDF/GeoTIFF/GRIB;
+- Linux/Docker;
+- automated testing;
+- objective grading;
+- benchmark de agentes de IA;
+- documentação de provenance, assumptions, edge cases e limitations.
+
+É propositalmente mais forte do que um projeto "ML climático", porque demonstra
+Research Engineering real.
+
+================================================================================
+26. REFERÊNCIAS TÉCNICAS/DECISÕES ATUAIS (2026)
+================================================================================
+
+- CF Conventions 1.12 para metadata de dados Climate/Forecast.
+- ODC-STAC para STAC -> xarray.
+- Kerchunk para acesso virtual a HDF5/NetCDF/GRIB via referências.
+- Pangeo Forge para ETL científico e formatos ARCO.
+- DuckDB 1.5 + Spatial para analytics geoespacial out-of-core.
+- xclim 0.62 estável; transição para v1 implica isolar/pinar integração.
+
+Fontes consultadas:
+https://cfconventions.org/Data/cf-conventions/cf-conventions-1.12/cf-conventions.html
+https://odc-stac.readthedocs.io/
+https://fsspec.github.io/kerchunk/
+https://pangeo-forge.readthedocs.io/
+https://duckdb.org/docs/current/core_extensions/spatial/overview
+https://www.duckdb.org/2026/03/09/announcing-duckdb-150
+https://xclim.readthedocs.io/en/stable/changelog.html
+
+================================================================================
+27. RESUMO EXECUTIVO
+================================================================================
+
+Repo:
+terrabench-earthlab
+
+Produto:
+plataforma científica terminal-first para Earth Sciences + benchmark de agentes.
+
+MVP:
+ERA5-Land + FIRMS + MapBiomas + IBGE + QC + climate/fire workflow +
+5 tasks autoavaliáveis.
+
+Diferencial:
+não é dashboard, notebook ou modelo isolado.
+É uma infraestrutura de Research Software Engineering:
+dados -> ciência -> validação -> reprodução -> benchmark -> grading.
+
+Primeiro milestone ideal:
+"Um único comando Docker executa um workflow SP de clima x incêndio, produz
+NetCDF/GeoParquet/COG + provenance + QC e roda 5 tarefas com grader automático."
+
+Esse milestone já é publicável no GitHub e apresentável na candidatura.

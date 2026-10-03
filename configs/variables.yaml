@@ -1,0 +1,18 @@
+t2m:
+  source_units: K
+  analysis_units: degC
+  kind: continuous
+  conversion: subtract 273.15
+tp:
+  source_units: m
+  analysis_units: mm
+  kind: continuous
+  conversion: multiply by 1000
+swvl1:
+  source_units: m3 m-3
+  analysis_units: m3 m-3
+  kind: continuous
+land_cover:
+  kind: categorical
+  resampling: nearest
+

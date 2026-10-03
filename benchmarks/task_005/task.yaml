@@ -1,0 +1,13 @@
+id: task_005
+title: FIRMS nearest-grid spatial join
+domain: fire-geospatial
+difficulty: medium
+datasets: [join.json]
+expected_files: [result.json]
+runtime_limit_seconds: 15
+memory_limit_mb: 256
+scientific_tolerances: {rtol: 1.0e-6, atol: 1.0e-8}
+scoring_dimensions: {crs: 10, metadata: 10, algorithm: 20, numerical_accuracy: 30, output_contract: 20, reproducibility: 10}
+deterministic_seed: 42
+allowed_tools: [python, numpy]
+

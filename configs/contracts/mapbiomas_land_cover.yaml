@@ -1,0 +1,13 @@
+name: mapbiomas_land_cover
+units: class_id
+crs: EPSG:4326
+dims: [year, y, x]
+temporal_frequency: annual
+valid_range: [0, 255]
+nodata_policy: class 0 is nodata
+aggregation_semantics: categorical mode only
+source: MapBiomas
+version: connector-planned
+kind: categorical
+allowed_resampling: [nearest]
+

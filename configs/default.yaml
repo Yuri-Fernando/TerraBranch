@@ -1,0 +1,14 @@
+project: terrabench-earthlab
+seed: 42
+aoi:
+  state: SP
+  bbox: [-53.2, -25.4, -44.1, -19.8]
+time:
+  start: "2024-08-01"
+  end: "2024-08-31"
+processing:
+  continuous_resampling: bilinear
+  categorical_resampling: nearest
+  output_crs: EPSG:4326
+  cf_conventions: CF-1.12
+

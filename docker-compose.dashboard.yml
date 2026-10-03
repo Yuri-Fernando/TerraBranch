@@ -1,0 +1,11 @@
+services:
+  dashboard:
+    build:
+      context: .
+      dockerfile: Dockerfile.dashboard
+    image: terrabench-earthlab-dashboard:local
+    ports:
+      - "8501:8501"
+    volumes:
+      - ./outputs:/workspace/outputs
+

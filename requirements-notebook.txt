@@ -1,0 +1,5 @@
+-e .
+ipykernel>=6.29,<8
+jupyterlab>=4.3,<5
+matplotlib>=3.9,<4
+

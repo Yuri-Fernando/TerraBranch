@@ -1,0 +1,2 @@
+{"crs": "EPSG:4326", "latitude": [-24.0, -22.0], "longitude": [-50.0, -46.0], "temperature_anomaly": [[10.0, 20.0], [30.0, 40.0]], "fires": [{"fire_id": "F1", "latitude": -23.8, "longitude": -49.6}, {"fire_id": "F2", "latitude": -22.1, "longitude": -46.2}]}
+

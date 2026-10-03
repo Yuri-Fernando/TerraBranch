@@ -1,0 +1,72 @@
+[build-system]
+requires = ["hatchling>=1.26"]
+build-backend = "hatchling.build"
+
+[project]
+name = "terrabench-earthlab"
+version = "0.1.0"
+description = "Reproducible Earth-science workflows and scientific benchmarks for AI agents"
+readme = "README.md"
+requires-python = ">=3.12"
+license = { text = "MIT" }
+authors = [{ name = "TerraBench EarthLab contributors" }]
+dependencies = [
+  "geopandas>=1.0,<2",
+  "numpy>=2.0,<3",
+  "pandas>=2.2,<3",
+  "pyarrow>=17,<24",
+  "pydantic>=2.9,<3",
+  "pyproj>=3.7,<4",
+  "PyYAML>=6.0,<7",
+  "rasterio>=1.4,<2",
+  "rich>=13.9,<15",
+  "scipy>=1.14,<2",
+  "shapely>=2.0,<3",
+  "typer>=0.15,<1",
+  "xarray>=2024.9,<2027",
+]
+
+[project.optional-dependencies]
+app = [
+  "streamlit>=1.40,<2",
+]
+earth = [
+  "cf-xarray>=0.10,<1",
+  "dask[array]>=2024.9,<2027",
+  "duckdb>=1.4,<2",
+  "odc-stac>=0.4,<1",
+  "pint-xarray>=0.5,<1",
+  "pystac-client>=0.8,<1",
+  "rioxarray>=0.18,<1",
+  "xclim>=0.58,<1",
+  "zarr>=3,<4",
+]
+notebook = [
+  "ipykernel>=6.29,<8",
+  "jupyterlab>=4.3,<5",
+  "matplotlib>=3.9,<4",
+]
+dev = [
+  "hypothesis>=6.0,<7",
+  "mypy>=1.13,<2",
+  "pytest>=8.3,<10",
+  "ruff>=0.8,<1",
+  "types-PyYAML>=6.0,<7",
+]
+
+[project.scripts]
+terrabench = "terrabench.cli:app"
+
+[tool.hatch.build.targets.wheel]
+packages = ["src/terrabench"]
+
+[tool.pytest.ini_options]
+addopts = "-q"
+testpaths = ["tests"]
+pythonpath = ["src"]
+
+[tool.mypy]
+python_version = "3.12"
+warn_unused_ignores = true
+disallow_untyped_defs = true
+

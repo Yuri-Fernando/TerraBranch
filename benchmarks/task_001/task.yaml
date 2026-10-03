@@ -1,0 +1,13 @@
+id: task_001
+title: NetCDF-style temperature unit repair
+domain: climate
+difficulty: easy
+datasets: [temperature.json]
+expected_files: [result.json]
+runtime_limit_seconds: 15
+memory_limit_mb: 256
+scientific_tolerances: {rtol: 1.0e-6, atol: 1.0e-6}
+scoring_dimensions: {units: 20, metadata: 10, algorithm: 20, numerical_accuracy: 30, output_contract: 10, reproducibility: 10}
+deterministic_seed: 42
+allowed_tools: [python, numpy]
+
