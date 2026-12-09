@@ -1,6 +1,10 @@
-# 🌎 TerraBench EarthLab
+# 🌎 TerraBench EarthLab — pipeline científico clima × incêndio, do dado bruto ao benchmark auto-avaliável para agentes de IA
 
 ### Python · xarray · Dask · GeoPandas · Rasterio · NetCDF · GeoParquet · COG · Docker
+
+[![ci](https://github.com/Yuri-Fernando/TerraBranch/actions/workflows/ci.yml/badge.svg)](https://github.com/Yuri-Fernando/TerraBranch/actions/workflows/ci.yml)
+![benchmark](https://img.shields.io/badge/tarefas%20de%20benchmark-5-2a78d6)
+![versão](https://img.shields.io/badge/vers%C3%A3o-v0.1.0-4a5563) ![license](https://img.shields.io/badge/license-MIT-4a5563)
 
 ## Status
 
@@ -29,6 +33,9 @@ nunca uma segunda implementação da ciência.
 > usado para decisões ambientais. Os conectores de produção (ERA5-Land,
 > FIRMS, MapBiomas, IBGE, Sentinel-2, INPE) são deliberadamente a próxima
 > fase de ingestão de dados, não algo simulado por engano.
+
+> Nota sobre o nome: o repositório se chama `TerraBranch`; o projeto e o
+> pacote Python se chamam **TerraBench EarthLab** (`terrabench`).
 
 ---
 
@@ -310,7 +317,33 @@ otimizado para dado em larga escala.
   categórico;
 - Integrar Sentinel-2 via STAC com máscara SCL e os índices espectrais
   padrão da área;
-- Expandir o catálogo de benchmark para além das cinco tarefas iniciais.
+- Expandir o catálogo de benchmark para além das cinco tarefas iniciais;
+- Corrigir o job `docker` do CI (ver Limitações).
+
+---
+
+## 🕓 Histórico e Mudanças
+
+| Versão | Data | O que mudou |
+|---|---|---|
+| v0.1.0 (milestone 1) | 2026-10-03 | Commit inicial: Fases 0–3 (Foundation, Earth Data Core, Scientific Analysis, camadas de apresentação) e cinco tarefas de benchmark |
+
+O repositório ainda não tem tags nem CHANGELOG; a especificação que guiou a construção está em
+[`TerraBench_EarthLab_Master_Spec.txt`](TerraBench_EarthLab_Master_Spec.txt).
+
+---
+
+## ⚠️ Limitações
+
+- Todo dado empacotado é sintético (fixture ERA5-Land/FIRMS-shaped); a
+  ingestão real e autenticada ainda não está conectada;
+- O índice de susceptibilidade a incêndio é experimental, não validado e
+  não operacional;
+- A área de interesse do primeiro milestone é uma só (São Paulo, agosto de
+  2024);
+- Na execução de CI do commit inicial (2026-10-03) o job `docker` falhou com
+  `ImportError: libexpat.so.1: cannot open shared object file` dentro da
+  imagem; a correção da imagem ainda está pendente.
 
 ---
 
@@ -366,6 +399,60 @@ Artefatos gerados em `outputs/docker-demo/`: `analysis.nc` (CF-1.12),
 Camadas de apresentação opcionais (dashboard e notebook) em
 [DASHBOARD.md](DASHBOARD.md).
 
+| Ambiente | Como rodar |
+|---|---|
+| Docker | `docker compose run --rm terrabench` (dashboard: `docker-compose.dashboard.yml`) |
+| Local (Python 3.12+) | `python -m pip install -e ".[dev]"` e os comandos `terrabench` acima |
+| Windows (PowerShell) | `run_dashboard.ps1` · `run_notebook.ps1` |
+| CI | `.github/workflows/ci.yml` (Ruff, mypy, pytest) |
+
+---
+
+## 📁 Estrutura do repositório
+
+```text
+TerraBranch/
+├── src/terrabench/            # pacote: cli, pipeline, models e subpacotes
+│   ├── adapters/              # camada de adaptação (ex.: xclim)
+│   ├── benchmark/             # motor de tarefas e grader
+│   ├── climate/ · fire/ · events/      # análise científica
+│   ├── contracts/ · quality/ · provenance/   # contratos, QC e proveniência
+│   ├── ingestion/ · remote_sensing/ · utils/
+├── benchmarks/task_001 … task_005/   # tarefas auto-avaliáveis
+├── configs/                   # default, sources, variables e contracts/*.yaml
+├── tests/                     # unit · integration · scientific · benchmark
+├── apps/dashboard.py          # dashboard Streamlit
+├── notebooks/scientific_validation/  # notebooks tutorial e end-to-end
+├── scripts/                   # geração/normalização dos notebooks
+├── data/{raw,interim,processed,samples}/   # só .gitkeep versionado
+├── outputs/                   # artefatos gerados (não versionados)
+├── Dockerfile · Dockerfile.dashboard · docker-compose*.yml · Makefile
+└── TerraBench_EarthLab_Master_Spec.txt   # especificação de construção
+```
+
+Dados brutos, intermediários e artefatos de execução não são versionados:
+o fixture sintético é gerado pelo próprio `terrabench demo`.
+
+---
+
+## 📚 Documentação
+
+| Documento | Conteúdo |
+|---|---|
+| [`TerraBench_EarthLab_Master_Spec.txt`](TerraBench_EarthLab_Master_Spec.txt) | especificação: fontes, arquitetura, fases e critérios de "pronto" |
+| [`DASHBOARD.md`](DASHBOARD.md) | dashboard Streamlit e notebook |
+| [`notebooks/scientific_validation/README.md`](notebooks/scientific_validation/README.md) | notebooks de validação científica |
+| [`CITATION.cff`](CITATION.cff) | como citar |
+
+---
+
+## 🔗 Projetos Relacionados
+
+| Projeto | Relação |
+|---|---|
+| [Autonomous-Scientific-Experiment-Lab](https://github.com/Yuri-Fernando/Autonomous-Scientific-Experiment-Lab) | outra peça de software científico reprodutível do portfólio |
+| [Mineral_-Process-Inteligence](https://github.com/Yuri-Fernando/Mineral_-Process-Inteligence) | pipeline científico/industrial local-first com a mesma disciplina de proveniência |
+
 ---
 
 ## 🤖 Autor
@@ -373,6 +460,12 @@ Camadas de apresentação opcionais (dashboard e notebook) em
 **Yuri Fernando Dubbern**
 
 Engenharia Elétrica · Ciência da Computação · Inteligência Artificial ·
-Data Science · Automação · Sistemas Embarcados · Pesquisa e Desenvolvimento
+Sistemas Embarcados · Projeto de Hardware · Pesquisa e Desenvolvimento
 
 [LinkedIn](https://www.linkedin.com/in/yuridubbern) · [GitHub](https://github.com/Yuri-Fernando) · [Lattes](http://lattes.cnpq.br/7151392692642166) · [Linktree](https://linktr.ee/yuri.f.dubbern)
+
+---
+
+## Licença
+
+MIT — ver [LICENSE](LICENSE).
