@@ -317,8 +317,7 @@ otimizado para dado em larga escala.
   categórico;
 - Integrar Sentinel-2 via STAC com máscara SCL e os índices espectrais
   padrão da área;
-- Expandir o catálogo de benchmark para além das cinco tarefas iniciais;
-- Corrigir o job `docker` do CI (ver Limitações).
+- Expandir o catálogo de benchmark para além das cinco tarefas iniciais.
 
 ---
 
@@ -327,6 +326,7 @@ otimizado para dado em larga escala.
 | Versão | Data | O que mudou |
 |---|---|---|
 | v0.1.0 (milestone 1) | 2026-10-03 | Commit inicial: Fases 0–3 (Foundation, Earth Data Core, Scientific Analysis, camadas de apresentação) e cinco tarefas de benchmark |
+| — | 2026-12-10 | Imagens Docker instalam `libexpat1` (correção do job `docker` do CI) |
 
 O repositório ainda não tem tags nem CHANGELOG; a especificação que guiou a construção está em
 [`TerraBench_EarthLab_Master_Spec.txt`](TerraBench_EarthLab_Master_Spec.txt).
@@ -341,9 +341,11 @@ O repositório ainda não tem tags nem CHANGELOG; a especificação que guiou a 
   não operacional;
 - A área de interesse do primeiro milestone é uma só (São Paulo, agosto de
   2024);
-- Na execução de CI do commit inicial (2026-10-03) o job `docker` falhou com
-  `ImportError: libexpat.so.1: cannot open shared object file` dentro da
-  imagem; a correção da imagem ainda está pendente.
+- As imagens Docker partem de `python:3.12-slim` (Debian trixie), que não traz
+  `libexpat1`; o GDAL embutido nas wheels do rasterio depende dela, por isso os
+  Dockerfiles a instalam via `apt`. Essa ausência derrubou o job `docker` do CI
+  no commit inicial (2026-10-03, `ImportError: libexpat.so.1`), corrigida em
+  2026-12-10.
 
 ---
 
