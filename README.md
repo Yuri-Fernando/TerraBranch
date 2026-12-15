@@ -175,20 +175,14 @@ reamostragem por vizinho mais próximo, nunca interpolação contínua.
 
 ## 🧪 Desenvolvimento Experimental
 
-```text
-Spec consolidada (fontes, arquitetura, fases, critérios de "pronto")
-   ↓
-Foundation (pacote, CLI, Docker, CI, config, fixtures sintéticas)
-   ↓
-Earth Data Core (contratos, QC, unidade/CRS/tempo, proveniência)
-   ↓
-Scientific Analysis (climatologia, anomalia, join clima-incêndio, eventos)
-   ↓
-Benchmark Platform (5 tarefas auto-avaliáveis, grader de tolerância)
-   ↓
-Camadas de apresentação (dashboard Streamlit, notebook tutorial)
-   ↓
-Próxima fase: ingestão real (ERA5-Land, FIRMS, MapBiomas, IBGE, Sentinel-2)
+```mermaid
+flowchart TB
+    A["Spec consolidada<br/>fontes, arquitetura, fases, critérios de pronto"] --> B["Foundation<br/>pacote, CLI, Docker, CI, fixtures"]
+    B --> C["Earth Data Core<br/>contratos, QC, CRS/tempo, proveniência"]
+    C --> D["Scientific Analysis<br/>climatologia, anomalia, clima × incêndio"]
+    D --> E["Benchmark Platform<br/>5 tarefas auto-avaliáveis"]
+    E --> F["Apresentação<br/>dashboard Streamlit, notebook"]
+    F -.-> G["Próxima fase: ingestão real<br/>ERA5-Land, FIRMS, MapBiomas, IBGE, Sentinel-2"]
 ```
 
 O desenho do índice experimental de susceptibilidade a incêndio foi
@@ -258,18 +252,13 @@ cf-xarray · odc-stac · pystac-client · rioxarray (extras opcionais)
 
 ## 🔭 Visão de Longo Prazo
 
-```text
-Fixture sintético + 1 AOI (São Paulo) + 5 tarefas de benchmark
-   ↓
-Ingestão real autenticada (ERA5-Land, FIRMS) com proveniência licenciada
-   ↓
-MapBiomas/IBGE (estatística zonal, validação de grid categórico)
-   ↓
-Sentinel-2 via STAC (NDVI/NDMI/NBR/NDWI/EVI, máscara SCL)
-   ↓
-PRODES/DETER (relações espaciais, relatório de incerteza/sensibilidade)
-   ↓
-Zarr, Kerchunk e DuckDB Spatial out-of-core + catálogo de 20+ tarefas
+```mermaid
+flowchart TB
+    A["Fixture sintético + AOI São Paulo + 5 tarefas"] --> B["Ingestão real autenticada<br/>ERA5-Land, FIRMS"]
+    B --> C["MapBiomas / IBGE<br/>estatística zonal"]
+    C --> D["Sentinel-2 via STAC<br/>NDVI · NDMI · NBR · NDWI · EVI"]
+    D --> E["PRODES / DETER<br/>incerteza e sensibilidade"]
+    E --> F["Zarr · Kerchunk · DuckDB Spatial<br/>catálogo de 20+ tarefas"]
 ```
 
 ---
