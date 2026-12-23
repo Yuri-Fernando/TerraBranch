@@ -405,20 +405,20 @@ Camadas de apresentação opcionais (dashboard e notebook) em
 ```text
 TerraBranch/
 ├── src/terrabench/
-│   ├── adapters/           # camada de adaptação (ex.: xclim)
-│   ├── benchmark/          # motor de tarefas e grader
-│   ├── climate/ · fire/ · events/  # análise científica
-│   ├── contracts/ · quality/ · provenance/  # contratos, QC e proveniência
+│   ├── adapters/                              # camada de adaptação (ex.: xclim)
+│   ├── benchmark/                             # motor de tarefas e grader
+│   ├── climate/ · fire/ · events/             # análise científica
+│   ├── contracts/ · quality/ · provenance/    # contratos, QC e proveniência
 │   └── ingestion/ · remote_sensing/ · utils/  # entrada de dados e apoio
-├── benchmarks/             # task_001 a task_005: tarefas autoavaliáveis
-├── configs/                # configuração padrão, fontes, variáveis e contracts/
-├── tests/                  # unit, integration, scientific e benchmark
-├── apps/                   # dashboard.py (Streamlit)
-├── notebooks/              # scientific_validation/: tutorial e end-to-end
-├── scripts/                # geração e normalização dos notebooks
-├── data/ · outputs/        # só .gitkeep versionado
-├── .github/workflows/      # CI
-├── TerraBench_EarthLab_Master_Spec.txt  # especificação de construção
+├── benchmarks/                                # task_001 a task_005: tarefas autoavaliáveis
+├── configs/                                   # configuração padrão, fontes, variáveis e contracts/
+├── tests/                                     # unit, integration, scientific e benchmark
+├── apps/                                      # dashboard.py (Streamlit)
+├── notebooks/                                 # scientific_validation/: tutorial e end-to-end
+├── scripts/                                   # geração e normalização dos notebooks
+├── data/ · outputs/                           # só .gitkeep versionado
+├── .github/workflows/                         # CI
+├── TerraBench_EarthLab_Master_Spec.txt        # especificação de construção
 └── Dockerfile* · docker-compose*.yml · Makefile · pyproject.toml · CITATION.cff · LICENSE
 ```
 
