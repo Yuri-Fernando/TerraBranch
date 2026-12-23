@@ -177,12 +177,17 @@ reamostragem por vizinho mais próximo, nunca interpolação contínua.
 
 ```mermaid
 flowchart TB
-    A["Spec consolidada<br/>fontes, arquitetura, fases, critérios de pronto"] --> B["Foundation<br/>pacote, CLI, Docker, CI, fixtures"]
-    B --> C["Earth Data Core<br/>contratos, QC, CRS/tempo, proveniência"]
-    C --> D["Scientific Analysis<br/>climatologia, anomalia, clima × incêndio"]
-    D --> E["Benchmark Platform<br/>5 tarefas auto-avaliáveis"]
-    E --> F["Apresentação<br/>dashboard Streamlit, notebook"]
-    F -.-> G["Próxima fase: ingestão real<br/>ERA5-Land, FIRMS, MapBiomas, IBGE, Sentinel-2"]
+    subgraph R1[" "]
+        direction LR
+        A["Spec consolidada<br/>fontes, arquitetura, fases, critérios de pronto"] --> B["Foundation<br/>pacote, CLI, Docker, CI, fixtures"] --> C["Earth Data Core<br/>contratos, QC, CRS/tempo, proveniência"] --> D["Scientific Analysis<br/>climatologia, anomalia, clima × incêndio"]
+    end
+    subgraph R2[" "]
+        direction LR
+        E["Benchmark Platform<br/>5 tarefas auto-avaliáveis"] --> F["Apresentação<br/>dashboard Streamlit, notebook"] -.-> G["Próxima fase: ingestão real<br/>ERA5-Land, FIRMS, MapBiomas, IBGE, Sentinel-2"]
+    end
+    R1 --> R2
+    style R1 fill:none,stroke:none
+    style R2 fill:none,stroke:none
 ```
 
 O desenho do índice experimental de susceptibilidade a incêndio foi
@@ -253,12 +258,8 @@ cf-xarray · odc-stac · pystac-client · rioxarray (extras opcionais)
 ## 🔭 Visão de Longo Prazo
 
 ```mermaid
-flowchart TB
-    A["Fixture sintético + AOI São Paulo + 5 tarefas"] --> B["Ingestão real autenticada<br/>ERA5-Land, FIRMS"]
-    B --> C["MapBiomas / IBGE<br/>estatística zonal"]
-    C --> D["Sentinel-2 via STAC<br/>NDVI · NDMI · NBR · NDWI · EVI"]
-    D --> E["PRODES / DETER<br/>incerteza e sensibilidade"]
-    E --> F["Zarr · Kerchunk · DuckDB Spatial<br/>catálogo de 20+ tarefas"]
+flowchart LR
+    A["Fixture sintético + AOI São Paulo + 5 tarefas"] --> B["Ingestão real autenticada<br/>ERA5-Land, FIRMS"] --> C["MapBiomas / IBGE<br/>estatística zonal"] --> D["Sentinel-2 via STAC<br/>NDVI · NDMI · NBR · NDWI · EVI"] --> E["PRODES / DETER<br/>incerteza e sensibilidade"] --> F["Zarr · Kerchunk · DuckDB Spatial<br/>catálogo de 20+ tarefas"]
 ```
 
 ---
@@ -403,26 +404,25 @@ Camadas de apresentação opcionais (dashboard e notebook) em
 
 ```text
 TerraBranch/
-├── src/terrabench/            # pacote: cli, pipeline, models e subpacotes
-│   ├── adapters/              # camada de adaptação (ex.: xclim)
-│   ├── benchmark/             # motor de tarefas e grader
-│   ├── climate/ · fire/ · events/      # análise científica
-│   ├── contracts/ · quality/ · provenance/   # contratos, QC e proveniência
-│   ├── ingestion/ · remote_sensing/ · utils/
-├── benchmarks/task_001 … task_005/   # tarefas auto-avaliáveis
-├── configs/                   # default, sources, variables e contracts/*.yaml
-├── tests/                     # unit · integration · scientific · benchmark
-├── apps/dashboard.py          # dashboard Streamlit
-├── notebooks/scientific_validation/  # notebooks tutorial e end-to-end
-├── scripts/                   # geração/normalização dos notebooks
-├── data/{raw,interim,processed,samples}/   # só .gitkeep versionado
-├── outputs/                   # artefatos gerados (não versionados)
-├── Dockerfile · Dockerfile.dashboard · docker-compose*.yml · Makefile
-└── TerraBench_EarthLab_Master_Spec.txt   # especificação de construção
+├── src/terrabench/
+│   ├── adapters/           # camada de adaptação (ex.: xclim)
+│   ├── benchmark/          # motor de tarefas e grader
+│   ├── climate/ · fire/ · events/  # análise científica
+│   ├── contracts/ · quality/ · provenance/  # contratos, QC e proveniência
+│   └── ingestion/ · remote_sensing/ · utils/  # entrada de dados e apoio
+├── benchmarks/             # task_001 a task_005: tarefas autoavaliáveis
+├── configs/                # configuração padrão, fontes, variáveis e contracts/
+├── tests/                  # unit, integration, scientific e benchmark
+├── apps/                   # dashboard.py (Streamlit)
+├── notebooks/              # scientific_validation/: tutorial e end-to-end
+├── scripts/                # geração e normalização dos notebooks
+├── data/ · outputs/        # só .gitkeep versionado
+├── .github/workflows/      # CI
+├── TerraBench_EarthLab_Master_Spec.txt  # especificação de construção
+└── Dockerfile* · docker-compose*.yml · Makefile · pyproject.toml · CITATION.cff · LICENSE
 ```
 
-Dados brutos, intermediários e artefatos de execução não são versionados:
-o fixture sintético é gerado pelo próprio `terrabench demo`.
+Não versionado (ver [`.gitignore`](.gitignore)): amostras geradas em `data/samples/`, artefatos em `outputs/`, `.env`, logs e caches. O fixture sintético é gerado pelo próprio `terrabench demo`.
 
 ---
 
